@@ -1,48 +1,44 @@
-# Predicting and Correcting Frequency Bias in Black-Hole Ringdown Fits
+# The Information Cost of Free Overtone Amplitudes in Black-Hole Ringdown Fits
 
-This directory contains the revised Letter and Supplemental Material, their six vector figures, the plotting scripts and the processed records used for the comparisons. It is self-contained. The files elsewhere in this repository describe the earlier study of the start time.
+**Hao-Kang Chen, Pan-Pan Wang and Cheng-Gang Shao**
 
-## Check the results
+Processed data, numerical checks and figure scripts · v43  
+[Project repository](https://github.com/CHKhust/kerr-qnm-validity-boundary) · [Start-time boundaries for 40 SXS binaries](start_checks.csv)
 
-Run these commands from the frequency-bias directory with Python 3.10 or later. The checks and the summary use only the standard library. Leave assertions enabled.
+The analysis asks when an extra free overtone amplitude makes it harder to measure a shift of the fundamental frequency. The data distinguish two experiments. In one, each model selects its own start using one noise batch and is evaluated on the other. In the second, both models use a common start and the fits are extended in time. The fractional loss of Fisher information, the excess variance and the change in mean squared error are different observables.
 
-```sh
-python verify_records.py
-python results.py
-```
+## Reproduce the comparisons
 
-The first command checks the archived inputs and counts. The second reports the controlled sign comparison, the paired frequency errors at both reference SNRs, and the accuracy and time of each prediction method. It uses the stored timing trials without running a new benchmark.
-
-| Quantity | Result | Data |
-| --- | --- | --- |
-| Agreement of the predicted and fitted signs | 311 of 314 comparable interventions, with 35 bound hits and 35 near zero | [Phase records](phase_records.json) |
-| Decrease in mean squared frequency error | 61.9% at SNR 100 and 84.2% at SNR 200 | [Recovery summaries](figure_data.json) |
-| Selective nonlinear prediction | 346 nonlinear fits in 8,160 configurations and a paired speedup of 2.53 | [Timing trials](reproduce/timing.json) |
-| Discrepancies above 0.1 times the local uncertainty | 315 for projection, 8 for selective fitting and 0 for the optimized nonlinear calculation among 8,126 interior references | [Configuration grid](reproduce/configuration_grid.csv) |
-
-The 521 configurations are selected using a prediction on a source waveform and are shared across corrections. The 40 binaries receive equal weight. The numerical targets have negative displacements in this selection. Controlled changes of sign in Fig. 1 are a separate experiment. The prediction times exclude the target analysis.
-
-## Rebuild the paper
-
-The six vector figures are included. With TeX Live, pdfLaTeX, BibTeX, REVTeX 4.2 and the APS bibliography style installed, run the following command.
+Extract the archive or clone the repository. From the directory containing this README, run the commands below. The reference environment uses Python 3.11.9. Use a fresh environment to install the pinned packages. The checks and plots run offline once those packages are installed.
 
 ```sh
-python rebuild.py
+python -m pip install -r requirements.txt
+python -B verify.py --quick
+python -B verify.py
+python -B plots/run_all.py
 ```
 
-This creates main.pdf and supplement.pdf. The source files are [main.tex](main.tex) and [supplement.tex](supplement.tex). The bibliography is in [references.bib](references.bib).
+The quick and full checks validate the SHA-256 manifest, reconstruct the scalar starts and test the information fractions and start-time comparisons. The full run also checks model selection, noise-batch comparisons, fixed-start extensions, uncertainty estimates and the residual-curvature calculation. It ends with `All release checks passed.` Keep Python assertions enabled. For a minimal selection of comparisons using only the standard library, run `python -B v34/check_comparisons.py`.
 
-## Redraw the figures
+The plot scripts write eight PDF components for three main and four supplemental figures into `plots/output/`. See the [plotting notes](plots/README.md) for the figure map and font fallback.
 
-Install NumPy and Matplotlib for this optional step. Run the commands below, then rebuild the article to use the new figures.
+## Find the data
 
-```sh
-python make_figures.py
-python make_supp_figures.py
-```
+| Location | Contents |
+| --- | --- |
+| [start_checks.csv](start_checks.csv) | The 40 SXS binary identifiers, measured start-time boundaries on two grids and two start predictions. |
+| [v34/](v34/README.md) | Processed inputs and statistics, including the 52-binary primary sample, selection and duration tests, additional controls and verification scripts. The folder retains the numerical archive identifier. |
+| [S7_replay/](S7_replay/README.md) | Reconstruction of the historical scalar start predictions using the distinct calibration and source-regression inputs. |
+| [checks/geometry_replay/](checks/geometry_replay/README.md) | Frequency information on the continuous half-line and on finite sampled grids, averaged over the 40 RIT binaries. |
+| [checks/diagnostics.py](checks/diagnostics.py) | Calibration, grouped validation, whitening and the three historical start predictors. |
+| [plots/](plots/README.md) | Plotting code, processed figure tables and phase inputs. |
 
-The data are documented in [the numerical input guide](reproduce/README.txt), [the main figure notes](figure_sources.txt) and [the supplemental figure notes](supp_figure_sources.txt). The SHA256SUMS.txt manifest covers the released files before local regeneration. Font and PDF metadata can vary by installation.
+The primary comparison counts 40 RIT and 12 SXS binaries, using the finer SXS resolution for each count. The 40 SXS binaries in the historical start test form a separate sample. Time is measured relative to the amplitude peak in units of the initial mass, with G = c = 1. In `start_checks.csv`, `fine` and `coarse` are measured boundaries. The columns `projected` and `scalar` give predictions. The copies under `v34/` and `S7_replay/` are byte-identical to the root file.
 
-## Scope
+[baselines.csv](checks/baselines.csv) adds the direct radial basis function (RBF) prediction. Relative to the fine-grid boundaries, the mean absolute timing errors for the projected, scalar and direct predictors are 1.0, 3.9 and 2.0 initial-mass units. The [RBF grid](checks/rbf_grid.csv) contains the 16 archived grouped validation scores. The diagnostic script rescores the stored predictions and identifies the minimum tabulated score. It does not retrain the direct RBF model. The scalar reconstruction in S7 uses a rounding convention that recovers the stored predictions. The original rounding code was unavailable.
 
-The files reproduce the plots and check summary statistics from processed records. They do not regenerate the raw waveforms, refit the simulated binaries or rerun the timing experiment. The source catalogs and data releases are identified in the paper and the records. No third-party strain or posterior samples are redistributed. The tests with SXS resolution differences do not establish convergence of the RIT evolutions.
+## Scope and provenance
+
+The inputs are processed numerical-relativity results from the RIT and SXS catalogs and derived simulation summaries. The release verifies reported comparisons from these records. It does not include the raw waveforms, the complete set of noisy time series, or the original fitting infrastructure. The GW250114 calculation is an estimate using published parameters and noise spectra. No new parameter estimation on the observed strain is implied.
+
+The numerical tables and arrays retain their original values. The two numerical supplements are distributed in expanded form, with documentation and checksums for this release. The standalone plot code replaces the need to distribute figure PDFs. The checks do not require the earlier repository ZIP. Cite the archived version used in your analysis and credit the original waveform catalogs as appropriate.
