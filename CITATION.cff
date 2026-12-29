@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Please cite the archived release used in your analysis."
+title: "Processed data and verification code for The Information Cost of Free Overtone Amplitudes in Black-Hole Ringdown Fits"
+type: dataset
+authors:
+  - family-names: Chen
+    given-names: Hao-Kang
+  - family-names: Wang
+    given-names: Pan-Pan
+  - family-names: Shao
+    given-names: Cheng-Gang
+version: "v43"
+repository-code: "https://github.com/CHKhust/kerr-qnm-validity-boundary"
+keywords:
+  - black hole spectroscopy
+  - gravitational waves
+  - quasinormal modes
+  - Fisher information
